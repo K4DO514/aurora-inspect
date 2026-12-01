@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "aurorainspect",
+  "version": "${version}",
+  "name": "Aurora Inspect",
+  "description": "Tekan V buat inspect netherite sword.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.aurora.inspect.AuroraInspectClient"] },
+  "mixins": ["aurorainspect.client.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
