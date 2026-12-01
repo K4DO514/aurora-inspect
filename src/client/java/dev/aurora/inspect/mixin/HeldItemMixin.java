@@ -39,9 +39,10 @@ public abstract class HeldItemMixin {
         pose.pushPose();
         aurora$pushed = true;
         pose.translate(px + a[0] * side, py + a[1], pz + a[2]);
-        pose.mulPose(Axis.ZP.rotationDegrees(a[5] * side));
-        pose.mulPose(Axis.YP.rotationDegrees(a[4] * side));
-        pose.mulPose(Axis.XP.rotationDegrees(a[3]));
+               pose.mulPose(new org.joml.Matrix4f()
+                .rotateZ((float) Math.toRadians(a[5] * side))
+                .rotateY((float) Math.toRadians(a[4] * side))
+                .rotateX((float) Math.toRadians(a[3])));
         pose.translate(-px, -py, -pz);
     }
 
