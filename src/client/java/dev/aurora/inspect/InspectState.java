@@ -19,8 +19,13 @@ public final class InspectState {
                 && !client.player.isUsingItem();
 
         if (!allowed) { ticks = -1; return; }
-        if (pressed && ticks < 0) ticks = 0;
-        else if (ticks >= 0 && ++ticks >= InspectAnimation.LENGTH_TICKS) ticks = -1;
+        if (pressed && ticks < 0) {
+            ticks = 0;
+            InspectEffects.onTick(client, ticks);
+        } else if (ticks >= 0) {
+            if (++ticks >= InspectAnimation.LENGTH_TICKS) ticks = -1;
+            else InspectEffects.onTick(client, ticks);
+        }
     }
 
     /** Waktu animasi dalam tick (halus antar frame), atau -1 kalau mati. */
