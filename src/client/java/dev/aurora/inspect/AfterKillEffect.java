@@ -75,7 +75,7 @@ public final class AfterKillEffect {
         // --- pilar cahaya ---
         if (t >= 8 && t <= 56) {
             double top = Math.min(BEAM_H, (t - 8) * 2.6);
-            double w = t > 46 ? 0.12 * (56 - t) / 10.0 : 0.12;
+                      double w = Math.max(0.02, t > 46 ? 0.12 * (56 - t) / 10.0 : 0.12);
             for (double h = 0; h < top; h += 0.6) {
                 AuroraFx.particle(c, AuroraFx.dust(AuroraFx.WHITE, AuroraFx.CYAN, 1.7f),
                         e.x + r.nextDouble(-w, w), e.y + h, e.z + r.nextDouble(-w, w), 0, 0, 0);
