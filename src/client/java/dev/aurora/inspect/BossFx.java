@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BossFx {
     public static final boolean SHAKE = true;    // layar goyang
     public static final boolean FLASH = true;    // kilatan putih pas BOOM
-    public static final boolean TITLE = true;    // teks di tengah layar
+    public static final boolean TITLE = false;   // teks di tengah layar (dimatiin: fungsi title di 26.3 beda nama)
 
     private static final double RANGE = 40.0;    // cuma kerasa kalau pemain dalam jarak segini
     private static final double SHAKE_CHARGE = 0.35;   // kekuatan getar pas charge (derajat)
@@ -77,9 +77,7 @@ public final class BossFx {
     }
 
     private static void title(Minecraft c, Component text, int fadeIn, int stay, int fadeOut) {
-        c.gui.setTimes(fadeIn, stay, fadeOut);
-        c.gui.setSubtitle(Component.empty());
-        c.gui.setTitle(text);
+        // TODO: fungsi title Gui di 26.3 namanya beda (setTitle/setSubtitle/setTimes nggak ada). Dikosongin dulu.
     }
 
     private BossFx() { }
