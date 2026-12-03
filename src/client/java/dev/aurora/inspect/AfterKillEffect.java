@@ -66,6 +66,7 @@ public final class AfterKillEffect {
             int len = e.tier == Tier.SMALL ? SMALL_LEN : e.tier == Tier.MID ? MID_LEN : BOSS_LEN;
             if (++e.age >= len) it.remove();
         }
+        BossFx.tick(c);   // goyang layar + kilatan (jalan tiap tick)
     }
 
     // ------------------------------------------------------------------ SMALL
@@ -123,6 +124,7 @@ public final class AfterKillEffect {
         int t = e.age;
         ThreadLocalRandom r = ThreadLocalRandom.current();
         final double cy = e.y + 3.0;                       // titik pusat energi
+        BossFx.update(c, e.x, e.y, e.z, t, BOOM_AT);       // layar goyang, flash, teks
 
         // ---------- FASE 1: CHARGE ----------
         if (t < BOOM_AT) {
