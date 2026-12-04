@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BossFx {
     public static final boolean SHAKE = true;    // layar goyang
     public static final boolean FLASH = true;    // kilatan putih pas BOOM
-    public static final boolean TITLE = false;   // teks di tengah layar (dimatiin: fungsi title di 26.3 beda nama)
+    public static final boolean TITLE = true;    // teks di tengah layar / action bar (pakai refleksi, aman dari error build)
 
     private static final double RANGE = 40.0;    // cuma kerasa kalau pemain dalam jarak segini
     private static final double SHAKE_CHARGE = 0.35;   // kekuatan getar pas charge (derajat)
@@ -76,8 +76,62 @@ public final class BossFx {
         }
     }
 
+    private static boolean routeLogged = false;
+
+    /** Tampilkan teks. Nyoba beberapa cara lewat refleksi, jadi nggak bikin build gagal kalau nama fungsinya beda. */
     private static void title(Minecraft c, Component text, int fadeIn, int stay, int fadeOut) {
-        // TODO: fungsi title Gui di 26.3 namanya beda (setTitle/setSubtitle/setTimes nggak ada). Dikosongin dulu.
+        String route = null;
+        try {
+            if (has(c.gui, "setTitle")) {
+                call(c.gui, "setTimes", fadeIn, stay, fadeOut);
+                call(c.gui, "setSubtitle", Component.empty());
+                if (call(c.gui, "setTitle", text)) route = "title";
+            }
+            if (route == null && call(c.gui, "setOverlayMessage", text, false)) route = "overlay(gui)";
+            if (route == null && call(c.player, "displayClientMessage", text, true)) route = "displayClientMessage";
+            if (route == null && call(c.player, "sendOverlayMessage", text)) route = "sendOverlayMessage";
+        } catch (Throwable ignored) { }
+        if (!routeLogged) {
+            routeLogged = true;
+            if (route != null) {
+                System.out.println("[AuroraInspect] teks lewat: " + route);
+            } else {
+                StringBuilder sb = new StringBuilder("[AuroraInspect] teks GAGAL, fungsi mirip di Gui:");
+                try {
+                    for (java.lang.reflect.Method m : c.gui.getClass().getMethods()) {
+                        String n = m.getName().toLowerCase();
+                        if (n.contains("title") || n.contains("overlay") || n.contains("subtitle")) sb.append(' ').append(m.getName()).append(m.getParameterCount());
+                    }
+                } catch (Throwable ignored) { }
+                System.out.println(sb);
+            }
+        }
+    }
+
+    private static boolean has(Object target, String name) {
+        if (target == null) return false;
+        for (java.lang.reflect.Method m : target.getClass().getMethods()) if (m.getName().equals(name)) return true;
+        return false;
+    }
+
+    private static boolean call(Object target, String name, Object... args) {
+        if (target == null) return false;
+        for (java.lang.reflect.Method m : target.getClass().getMethods()) {
+            if (!m.getName().equals(name) || m.getParameterCount() != args.length) continue;
+            Class<?>[] pt = m.getParameterTypes();
+            boolean ok = true;
+            for (int i = 0; i < pt.length; i++) if (!accepts(pt[i], args[i])) { ok = false; break; }
+            if (!ok) continue;
+            try { m.invoke(target, args); return true; } catch (Throwable ignored) { }
+        }
+        return false;
+    }
+
+    private static boolean accepts(Class<?> p, Object a) {
+        if (p == int.class) return a instanceof Integer;
+        if (p == boolean.class) return a instanceof Boolean;
+        if (p == float.class) return a instanceof Float;
+        return a != null && p.isInstance(a);
     }
 
     private BossFx() { }
